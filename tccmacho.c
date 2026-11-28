@@ -1196,9 +1196,11 @@ static void create_symtab(TCCState *s1, struct macho *mo)
     mo->lazy_binding = new_section(s1, "LAZY_BINDING", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
 #endif
     mo->exports = new_section(s1, "EXPORT", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
-    mo->indirsyms = new_section(s1, "LEINDIR", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
 
+    /* __LINKEDIT is laid out in creation order, codesign_allocate (cctools)
+       wants the order of ld64: symbol table, indirect symbols, string table */
     mo->symtab = new_section(s1, "LESYMTAB", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
+    mo->indirsyms = new_section(s1, "LEINDIR", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
     mo->strtab = new_section(s1, "LESTRTAB", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
     put_elf_str(mo->strtab, " "); /* Mach-O starts strtab with a space */
     sym_end = symtab_section->data_offset / sizeof(ElfW(Sym));
@@ -1811,6 +1813,12 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
 	if (sk == sk_linkedit) {
 	    bind_rebase(s1, mo);
 	    export_trie(s1, mo);
+	    /* pad the dyld info like ld64, so no gaps are left between them */
+	    section_ptr_add(mo->rebase, -mo->rebase->data_offset & 7);
+	    section_ptr_add(mo->binding, -mo->binding->data_offset & 7);
+	    section_ptr_add(mo->weak_binding, -mo->weak_binding->data_offset & 7);
+	    section_ptr_add(mo->lazy_binding, -mo->lazy_binding->data_offset & 7);
+	    section_ptr_add(mo->exports, -mo->exports->data_offset & 7);
 	}
 #endif
         if (skinfo[sk].seg_initial &&
