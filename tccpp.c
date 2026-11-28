@@ -3614,6 +3614,11 @@ static void tcc_predefs(TCCState *s1, CString *cs, int is_asm)
       putdef(cs, "_REENTRANT");
     if (s1->leading_underscore)
       putdef(cs, "__leading_underscore");
+#ifdef TCC_TARGET_MACHO
+    /* clang defines it from -mmacosx-version-min, <AvailabilityMacros.h> needs it */
+    cstr_printf(cs, "#define __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ %d\n",
+                TCC_MACOS_MIN_MAJOR * 10000 + TCC_MACOS_MIN_MINOR * 100);
+#endif
     cstr_printf(cs, "#define __SIZEOF_POINTER__ %d\n", PTR_SIZE);
     cstr_printf(cs, "#define __SIZEOF_LONG__ %d\n", LONG_SIZE);
     if (!is_asm) {

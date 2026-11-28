@@ -185,6 +185,18 @@ extern long double strtold (const char *__nptr, char **__endptr);
 # endif
 #endif
 
+#ifdef TCC_TARGET_MACHO
+/* oldest macOS the output runs on: `minos` of LC_BUILD_VERSION and
+   __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ of the system headers */
+# ifdef TCC_TARGET_ARM64
+#  define TCC_MACOS_MIN_MAJOR 11
+#  define TCC_MACOS_MIN_MINOR 0
+# else
+#  define TCC_MACOS_MIN_MAJOR 10
+#  define TCC_MACOS_MIN_MINOR 13
+# endif
+#endif
+
 /* only native compiler supports -run */
 #if defined _WIN32 == defined TCC_TARGET_PE \
     && defined __APPLE__ == defined TCC_TARGET_MACHO

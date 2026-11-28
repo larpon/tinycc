@@ -1758,8 +1758,8 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
 
     dyldbv = add_lc(mo, LC_BUILD_VERSION, sizeof(*dyldbv));
     dyldbv->platform = PLATFORM_MACOS;
-    dyldbv->minos = (10 << 16) + (6 << 8);
-    dyldbv->sdk = (10 << 16) + (6 << 8);
+    dyldbv->minos = (TCC_MACOS_MIN_MAJOR << 16) + (TCC_MACOS_MIN_MINOR << 8);
+    dyldbv->sdk = (TCC_MACOS_MIN_MAJOR << 16) + (TCC_MACOS_MIN_MINOR << 8);
     dyldbv->ntools = 0;
 
     dyldsv = add_lc(mo, LC_SOURCE_VERSION, sizeof(*dyldsv));
